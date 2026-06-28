@@ -16,6 +16,9 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.FastFeed"
         tools:targetApi="35">
+        <property
+            android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+            android:value="fastfeedSession" />
         <activity
             android:name=".MainActivity"
             android:exported="true"

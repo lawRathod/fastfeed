@@ -48,6 +48,16 @@ app/src/main/java/com/lawrathod/fastfeed/
 └── util/              # Time-of-day resolver, permission checker
 ```
 
+## Setup
+
+1. Install Java 17 (the Android Gradle Plugin requires it).
+2. Install the Android SDK (API 35, build-tools 35.0.0).
+3. Create `local.properties` in the project root with your SDK path:
+   ```properties
+   sdk.dir=/path/to/your/android-sdk
+   ```
+4. Sync Gradle and build.
+
 ## Build
 
 ```bash
