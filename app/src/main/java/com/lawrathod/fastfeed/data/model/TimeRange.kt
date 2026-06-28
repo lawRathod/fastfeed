@@ -1,5 +1,8 @@
 package com.lawrathod.fastfeed.data.model
 
+import kotlinx.serialization.Serializable
+
+@Serializable
 data class TimeRange(
     val startHour: Int,
     val startMinute: Int,

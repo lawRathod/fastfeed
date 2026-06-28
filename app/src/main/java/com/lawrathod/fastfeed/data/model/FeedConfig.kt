@@ -1,5 +1,8 @@
 package com.lawrathod.fastfeed.data.model
 
+import kotlinx.serialization.Serializable
+
+@Serializable
 data class FeedConfig(
     val id: String,
     val name: String,
