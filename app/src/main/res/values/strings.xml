@@ -64,4 +64,5 @@
     <!-- Stats screen -->
     <string name="stats_title">Stats</string>
     <string name="stats_placeholder">Session history coming soon.</string>
+    <string name="stats_empty_message">No completed sessions yet. Start a session to see your stats.</string>
 </resources>
