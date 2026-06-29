@@ -1,6 +1,7 @@
 package com.lawrathod.fastfeed.di
 
 import android.content.Context
+import android.content.pm.PackageManager
 import androidx.room.Room
 import com.lawrathod.fastfeed.data.local.FastFeedDatabase
 import com.lawrathod.fastfeed.data.local.SessionDao
@@ -43,4 +44,7 @@ object AppModuleProvides {
 
     @Provides
     fun provideSessionDao(database: FastFeedDatabase): SessionDao = database.sessionDao()
+
+    @Provides
+    fun providePackageManager(@ApplicationContext context: Context): PackageManager = context.packageManager
 }

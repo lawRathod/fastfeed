@@ -34,6 +34,32 @@
     <!-- Config screen -->
     <string name="config_title">Config</string>
     <string name="config_placeholder">Config editor coming soon.</string>
+    <string name="config_empty_message">No configs yet. Tap + to create one.</string>
+    <string name="config_add_config">Add config</string>
+    <string name="config_add_config_title">New config</string>
+    <string name="config_name_label">Name</string>
+    <string name="config_summary">%1$d apps · %2$d time ranges</string>
+    <string name="config_delete">Delete config</string>
+    <string name="config_delete_config">Delete this config</string>
+    <string name="config_back">Back</string>
+    <string name="config_add">Add</string>
+    <string name="config_cancel">Cancel</string>
+    <string name="config_time_ranges_title">Active time ranges</string>
+    <string name="config_add_time_range">Add range</string>
+    <string name="config_no_time_ranges">No time ranges. The config is active all day.</string>
+    <string name="config_remove_time_range">Remove time range</string>
+    <string name="config_hour">H</string>
+    <string name="config_minute">M</string>
+    <string name="config_start_time">Start time</string>
+    <string name="config_end_time">End time</string>
+    <string name="config_apps_title">Feed apps</string>
+    <string name="config_add_app">Add app</string>
+    <string name="config_select_app">Select an app</string>
+    <string name="config_no_apps_available">No remaining apps to add.</string>
+    <string name="config_remove_app">Remove app</string>
+    <string name="config_move_up">Move up</string>
+    <string name="config_move_down">Move down</string>
+    <string name="config_budget_seconds">Budget (seconds)</string>
 
     <!-- Stats screen -->
     <string name="stats_title">Stats</string>
