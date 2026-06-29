@@ -5,4 +5,7 @@
     <string name="permission_usage_stats">Usage access</string>
     <string name="permission_notifications">Post notifications</string>
     <string name="permission_battery_optimization">Ignore battery optimization</string>
+    <string name="permission_granted_prefix">✓ </string>
+    <string name="permission_grant_button">Grant</string>
+    <string name="permission_continue_button">Continue</string>
 </resources>

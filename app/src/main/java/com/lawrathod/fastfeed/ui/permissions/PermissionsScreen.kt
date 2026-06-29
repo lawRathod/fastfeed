@@ -16,7 +16,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -53,12 +52,6 @@ fun PermissionsScreen(
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
-    }
-
-    LaunchedEffect(uiState) {
-        if (uiState.usageStatsGranted && uiState.notificationsGranted) {
-            navController.popBackStack()
-        }
     }
 
     Column(
@@ -105,6 +98,15 @@ fun PermissionsScreen(
                 context.startActivity(viewModel.batteryOptimizationIntent())
             }
         )
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        Button(
+            onClick = { navController.popBackStack() },
+            enabled = uiState.usageStatsGranted && uiState.notificationsGranted
+        ) {
+            Text(stringResource(R.string.permission_continue_button))
+        }
     }
 }
 
@@ -119,12 +121,16 @@ private fun PermissionRow(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
-            text = if (granted) "✓ $label" else label,
+            text = if (granted) {
+                stringResource(R.string.permission_granted_prefix) + label
+            } else {
+                label
+            },
             style = MaterialTheme.typography.bodyLarge
         )
         if (!granted) {
             Button(onClick = onGrant) {
-                Text("Grant")
+                Text(stringResource(R.string.permission_grant_button))
             }
         }
     }
