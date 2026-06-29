@@ -8,4 +8,15 @@
     <string name="permission_granted_prefix">✓ </string>
     <string name="permission_grant_button">Grant</string>
     <string name="permission_continue_button">Continue</string>
+
+    <!-- Session notification -->
+    <string name="notification_channel_name">Active feed session</string>
+    <string name="notification_channel_description">Shows your current feed session and timer</string>
+    <string name="notification_title">fastfeed session</string>
+    <string name="notification_content_active">%1$s — %2$s left</string>
+    <string name="notification_content_paused">%1$s — paused</string>
+    <string name="notification_content_overtime">%1$s — %2$s overtime</string>
+    <string name="notification_action_switch">Switch</string>
+    <string name="notification_action_pause">Pause</string>
+    <string name="notification_action_end">End</string>
 </resources>
