@@ -3,7 +3,7 @@ package com.lawrathod.fastfeed
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.material3.Text
+import com.lawrathod.fastfeed.ui.FastFeedApp
 import com.lawrathod.fastfeed.ui.theme.FastFeedTheme
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -13,7 +13,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             FastFeedTheme {
-                Text("fastfeed")
+                FastFeedApp()
             }
         }
     }

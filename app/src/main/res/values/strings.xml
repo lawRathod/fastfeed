@@ -19,4 +19,23 @@
     <string name="notification_action_switch">Switch</string>
     <string name="notification_action_pause">Pause</string>
     <string name="notification_action_end">End</string>
+
+    <!-- Home screen -->
+    <string name="home_title">fastfeed</string>
+    <string name="home_active_config">Active config: %1$s</string>
+    <string name="home_no_config">None</string>
+    <string name="home_no_config_message">No active config found. Create one to get started.</string>
+    <string name="home_apps_title">Feeds in this session</string>
+    <string name="home_start_session">Start session</string>
+    <string name="home_grant_permissions">Grant permissions</string>
+    <string name="home_edit_config">Edit config</string>
+    <string name="home_stats">Stats</string>
+
+    <!-- Config screen -->
+    <string name="config_title">Config</string>
+    <string name="config_placeholder">Config editor coming soon.</string>
+
+    <!-- Stats screen -->
+    <string name="stats_title">Stats</string>
+    <string name="stats_placeholder">Session history coming soon.</string>
 </resources>
