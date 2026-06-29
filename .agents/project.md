@@ -16,7 +16,7 @@ Someone who wants to stay informed but feels their feed time is uncontrolled. Th
 
 ## Current phase
 
-Revival from clean slate. The old Next.js scaffold has been removed. We are implementing a native Kotlin Android MVP.
+MVP implementation complete on `feat/fastfeed-mvp` (15 commits, 40 Kotlin files). All unit tests pass and debug APK builds successfully.
 
 ## Key artifacts
 
