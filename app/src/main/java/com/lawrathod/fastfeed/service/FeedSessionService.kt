@@ -6,8 +6,8 @@ import android.content.pm.ServiceInfo
 import android.os.IBinder
 import androidx.core.app.ServiceCompat
 import androidx.core.os.BundleCompat
+import com.lawrathod.fastfeed.R
 import com.lawrathod.fastfeed.data.model.FeedConfig
-import com.lawrathod.fastfeed.data.model.FeedApp
 import com.lawrathod.fastfeed.data.model.SessionState
 import com.lawrathod.fastfeed.data.repository.SessionRepository
 import dagger.hilt.android.AndroidEntryPoint
@@ -20,6 +20,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import java.time.Instant
+import java.util.concurrent.atomic.AtomicReference
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -39,7 +40,7 @@ class FeedSessionService : Service() {
 
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private var pollingJob: Job? = null
-    private var state: SessionState? = null
+    private val stateRef = AtomicReference<SessionState?>(null)
     private var startTime: Instant? = null
 
     companion object {
@@ -80,11 +81,11 @@ class FeedSessionService : Service() {
 
     private fun startSession(config: FeedConfig) {
         startTime = Instant.now()
-        state = SessionState(config = config)
+        stateRef.set(SessionState(config = config))
 
         val firstApp = config.apps.firstOrNull()
         val notification = notificationHelper.buildSessionNotification(
-            appName = firstApp?.label ?: getString(com.lawrathod.fastfeed.R.string.app_name),
+            appName = firstApp?.label ?: getString(R.string.app_name),
             remainingSeconds = firstApp?.budgetSeconds ?: 0,
             isPaused = false
         )
@@ -108,89 +109,94 @@ class FeedSessionService : Service() {
     }
 
     private fun tick() {
-        val currentState = state ?: return
-        if (currentState.isPaused) {
-            // Still update notification to reflect paused state clearly.
-            updateNotification(currentState)
-            return
-        }
-
-        val foreground = appUsageTracker.getForegroundApp()
+        val currentState = stateRef.get() ?: return
         val currentApp = currentState.currentApp ?: return
 
+        val foreground = appUsageTracker.getForegroundApp()
+        val isInFeedApp = foreground != null &&
+            currentState.config.apps.any { it.packageName == foreground }
+
+        // User-initiated pause takes precedence; otherwise pause when not in a feed app.
+        val effectivePaused = currentState.isPaused || !isInFeedApp
+
         val nextState = when {
+            !isInFeedApp -> currentState
+            currentState.isPaused -> currentState
             foreground == currentApp.packageName -> {
                 val elapsed = currentState.appElapsedSeconds[currentApp.packageName] ?: 0
                 currentState.copy(
                     appElapsedSeconds = currentState.appElapsedSeconds + (currentApp.packageName to elapsed + 1)
                 )
             }
-            foreground != null && currentState.config.apps.any { it.packageName == foreground } -> {
-                val newIndex = currentState.config.apps.indexOfFirst { it.packageName == foreground }
-                currentState.copy(currentIndex = newIndex, isPaused = false)
-            }
             else -> {
-                // Not in any feed app: timer is effectively paused.
-                currentState.copy(isPaused = true)
+                val newIndex = currentState.config.apps.indexOfFirst { it.packageName == foreground }
+                currentState.copy(currentIndex = newIndex)
             }
         }
 
-        state = nextState
-        updateNotification(nextState)
+        stateRef.set(nextState)
+        updateNotification(nextState, effectivePaused)
     }
 
-    private fun updateNotification(state: SessionState) {
+    private fun updateNotification(state: SessionState, effectivePaused: Boolean) {
         val app = state.currentApp ?: return
         val remaining = state.remainingSeconds(app.packageName)
         val notification = notificationHelper.buildSessionNotification(
             appName = app.label,
             remainingSeconds = remaining,
-            isPaused = state.isPaused
+            isPaused = effectivePaused
         )
         val manager = getSystemService(NOTIFICATION_SERVICE) as android.app.NotificationManager
         manager.notify(NotificationHelper.NOTIFICATION_ID, notification)
     }
 
     private fun advance() {
-        val currentState = state ?: return
+        val currentState = stateRef.get() ?: return
         val nextIndex = currentState.currentIndex + 1
         if (nextIndex >= currentState.config.apps.size) {
             endSession()
             return
         }
         val nextApp = currentState.config.apps[nextIndex]
-        state = currentState.copy(
+        val updatedState = currentState.copy(
             currentIndex = nextIndex,
             isPaused = false
         )
-        updateNotification(state!!)
+        stateRef.set(updatedState)
+        updateNotification(updatedState, effectivePaused = false)
         appLauncher.launch(nextApp.packageName)
     }
 
     private fun togglePause() {
-        state = state?.copy(isPaused = !(state?.isPaused ?: false))
-        state?.let { updateNotification(it) }
+        val currentState = stateRef.get() ?: return
+        val updatedState = currentState.copy(isPaused = !currentState.isPaused)
+        stateRef.set(updatedState)
+        val foreground = appUsageTracker.getForegroundApp()
+        val isInFeedApp = foreground != null &&
+            updatedState.config.apps.any { it.packageName == foreground }
+        updateNotification(updatedState, effectivePaused = updatedState.isPaused || !isInFeedApp)
     }
 
     private fun endSession() {
         serviceScope.launch {
-            val currentState = state ?: run {
+            try {
+                stateRef.get()?.let { currentState ->
+                    sessionRepository.saveSession(
+                        startedAt = startTime ?: Instant.now(),
+                        endedAt = Instant.now(),
+                        appUsage = currentState.appElapsedSeconds.mapValues { it.value.toLong() }
+                    )
+                }
+            } finally {
                 stopAndCleanup()
-                return@launch
             }
-            sessionRepository.saveSession(
-                startedAt = startTime ?: Instant.now(),
-                endedAt = Instant.now(),
-                appUsage = currentState.appElapsedSeconds.mapValues { it.value.toLong() }
-            )
-            stopAndCleanup()
         }
     }
 
     private fun stopAndCleanup() {
         pollingJob?.cancel()
         serviceScope.cancel()
-        stopForeground(STOP_FOREGROUND_REMOVE)
+        ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
         stopSelf()
     }
 
