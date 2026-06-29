@@ -1,3 +1,8 @@
 <resources>
     <string name="app_name">fastfeed</string>
+    <string name="permissions_title">Permissions</string>
+    <string name="permissions_description">fastfeed needs a few permissions to track your feed sessions and keep the timer running.</string>
+    <string name="permission_usage_stats">Usage access</string>
+    <string name="permission_notifications">Post notifications</string>
+    <string name="permission_battery_optimization">Ignore battery optimization</string>
 </resources>
