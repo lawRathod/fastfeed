@@ -27,9 +27,12 @@
     <string name="home_no_config_message">No active config found. Create one to get started.</string>
     <string name="home_apps_title">Feeds in this session</string>
     <string name="home_start_session">Start session</string>
+    <string name="home_resume_session">Resume session</string>
     <string name="home_grant_permissions">Grant permissions</string>
     <string name="home_edit_config">Edit config</string>
     <string name="home_stats">Stats</string>
+    <string name="home_no_installed_apps">None of the configured feed apps are installed on this device.</string>
+    <string name="home_missing_apps_title">Not installed (will be skipped)</string>
 
     <!-- Config screen -->
     <string name="config_title">Config</string>

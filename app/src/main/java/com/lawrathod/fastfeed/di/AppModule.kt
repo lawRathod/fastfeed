@@ -39,7 +39,7 @@ object AppModuleProvides {
             context,
             FastFeedDatabase::class.java,
             "fastfeed.db"
-        ).fallbackToDestructiveMigration().build()
+        ).build()
     }
 
     @Provides

@@ -26,7 +26,13 @@ class AppConfigDataSource @Inject constructor(
 
     val configs: Flow<List<FeedConfig>> = context.configDataStore.data
         .map { prefs ->
-            prefs[configsKey]?.let { json.decodeFromString(it) } ?: listOf(DefaultConfig.value)
+            prefs[configsKey]?.let { encoded ->
+                try {
+                    json.decodeFromString<List<FeedConfig>>(encoded)
+                } catch (_: Exception) {
+                    null
+                }
+            } ?: listOf(DefaultConfig.value)
         }
 
     suspend fun saveConfig(config: FeedConfig) {

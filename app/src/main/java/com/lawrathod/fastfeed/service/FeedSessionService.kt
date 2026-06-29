@@ -7,6 +7,7 @@ import android.os.IBinder
 import androidx.core.app.ServiceCompat
 import androidx.core.os.BundleCompat
 import com.lawrathod.fastfeed.R
+import com.lawrathod.fastfeed.data.local.SessionStateDataSource
 import com.lawrathod.fastfeed.data.model.FeedConfig
 import com.lawrathod.fastfeed.data.model.SessionState
 import com.lawrathod.fastfeed.data.repository.SessionRepository
@@ -14,11 +15,13 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.time.Instant
 import java.util.concurrent.atomic.AtomicReference
 import javax.inject.Inject
@@ -38,10 +41,14 @@ class FeedSessionService : Service() {
     @Inject
     lateinit var sessionRepository: SessionRepository
 
+    @Inject
+    lateinit var sessionStateDataSource: SessionStateDataSource
+
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private var pollingJob: Job? = null
     private val stateRef = AtomicReference<SessionState?>(null)
     private var startTime: Instant? = null
+    private var persistenceJob: Job? = null
 
     companion object {
         const val ACTION_START = "com.lawrathod.fastfeed.action.START_SESSION"
@@ -80,6 +87,9 @@ class FeedSessionService : Service() {
     }
 
     private fun startSession(config: FeedConfig) {
+        // Ignore duplicate start requests while a session is already active.
+        if (stateRef.get() != null) return
+
         startTime = Instant.now()
         stateRef.set(SessionState(config = config))
 
@@ -96,6 +106,7 @@ class FeedSessionService : Service() {
             ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
         )
         startPolling()
+        startPersistence()
     }
 
     private fun startPolling() {
@@ -106,6 +117,20 @@ class FeedSessionService : Service() {
                 tick()
             }
         }
+    }
+
+    private fun startPersistence() {
+        persistenceJob?.cancel()
+        persistenceJob = serviceScope.launch {
+            while (isActive) {
+                delay(10_000)
+                persistCurrentState()
+            }
+        }
+    }
+
+    private suspend fun persistCurrentState() {
+        sessionStateDataSource.saveSessionState(stateRef.get())
     }
 
     private fun tick() {
@@ -179,7 +204,7 @@ class FeedSessionService : Service() {
 
     private fun endSession() {
         serviceScope.launch {
-            try {
+            withContext(NonCancellable) {
                 stateRef.get()?.let { currentState ->
                     sessionRepository.saveSession(
                         startedAt = startTime ?: Instant.now(),
@@ -188,14 +213,15 @@ class FeedSessionService : Service() {
                         appBudgets = currentState.config.apps.associate { it.packageName to it.budgetSeconds }
                     )
                 }
-            } finally {
-                stopAndCleanup()
+                sessionStateDataSource.clearSessionState()
             }
+            stopAndCleanup()
         }
     }
 
     private fun stopAndCleanup() {
         pollingJob?.cancel()
+        persistenceJob?.cancel()
         serviceScope.cancel()
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
         stopSelf()
@@ -203,6 +229,7 @@ class FeedSessionService : Service() {
 
     override fun onDestroy() {
         pollingJob?.cancel()
+        persistenceJob?.cancel()
         serviceScope.cancel()
         super.onDestroy()
     }

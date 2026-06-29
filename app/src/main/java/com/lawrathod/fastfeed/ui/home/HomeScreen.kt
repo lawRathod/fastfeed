@@ -14,6 +14,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
@@ -43,6 +44,17 @@ fun HomeScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
+    val startSession: () -> Unit = {
+        val config = uiState.activeConfig
+        if (config != null) {
+            val intent = Intent(context, FeedSessionService::class.java).apply {
+                action = FeedSessionService.ACTION_START
+                putExtra(FeedSessionService.EXTRA_CONFIG, config)
+            }
+            context.startForegroundService(intent)
+        }
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -52,14 +64,8 @@ fun HomeScreen(
     ) { padding ->
         HomeContent(
             uiState = uiState,
-            onStartSession = {
-                val config = uiState.activeConfig ?: return@HomeContent
-                val intent = Intent(context, FeedSessionService::class.java).apply {
-                    action = FeedSessionService.ACTION_START
-                    putExtra(FeedSessionService.EXTRA_CONFIG, config)
-                }
-                context.startForegroundService(intent)
-            },
+            onStartSession = startSession,
+            onResumeSession = startSession,
             onOpenPermissions = {
                 navController.navigate("permissions")
             },
@@ -78,6 +84,7 @@ fun HomeScreen(
 private fun HomeContent(
     uiState: HomeUiState,
     onStartSession: () -> Unit,
+    onResumeSession: () -> Unit,
     onOpenPermissions: () -> Unit,
     onOpenConfig: () -> Unit,
     onOpenStats: () -> Unit,
@@ -94,26 +101,43 @@ private fun HomeContent(
             style = MaterialTheme.typography.headlineSmall
         )
 
-        if (uiState.activeConfig != null) {
+        if (uiState.missingAppLabels.isNotEmpty()) {
+            MissingAppsWarning(labels = uiState.missingAppLabels)
+        }
+
+        if (uiState.activeConfigApps.isNotEmpty()) {
             ActiveConfigCard(
-                apps = uiState.activeConfig.apps,
+                apps = uiState.activeConfigApps,
                 modifier = Modifier.weight(1f)
+            )
+        } else if (uiState.activeConfig != null) {
+            Text(
+                text = stringResource(R.string.home_no_installed_apps),
+                style = MaterialTheme.typography.bodyLarge
             )
         } else {
             NoConfigMessage(modifier = Modifier.weight(1f))
         }
 
-        val startEnabled = uiState.canStartSession && uiState.activeConfig != null
+        if (uiState.hasActivePersistedSession) {
+            Button(
+                onClick = onResumeSession,
+                enabled = uiState.canResumeSession,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(stringResource(R.string.home_resume_session))
+            }
+        }
 
         Button(
             onClick = onStartSession,
-            enabled = startEnabled,
+            enabled = uiState.canStartSession,
             modifier = Modifier.fillMaxWidth()
         ) {
             Text(stringResource(R.string.home_start_session))
         }
 
-        if (!uiState.canStartSession) {
+        if (!uiState.canStartSession && !uiState.canResumeSession) {
             OutlinedButton(
                 onClick = onOpenPermissions,
                 modifier = Modifier.fillMaxWidth()
@@ -141,6 +165,33 @@ private fun HomeContent(
         }
 
         Spacer(modifier = Modifier.height(8.dp))
+    }
+}
+
+@Composable
+private fun MissingAppsWarning(labels: List<String>) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.errorContainer
+        )
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp)
+        ) {
+            Text(
+                text = stringResource(R.string.home_missing_apps_title),
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onErrorContainer
+            )
+            Text(
+                text = labels.joinToString(", "),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onErrorContainer
+            )
+        }
     }
 }
 

@@ -9,7 +9,7 @@ import java.time.Instant
 
 @Database(
     entities = [CompletedSessionEntity::class],
-    version = 2,
+    version = 1,
     exportSchema = false
 )
 @TypeConverters(Converters::class)

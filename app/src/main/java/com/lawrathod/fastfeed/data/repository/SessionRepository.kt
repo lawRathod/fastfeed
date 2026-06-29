@@ -28,14 +28,18 @@ class SessionRepositoryImpl @Inject constructor(
     private val json = Json
 
     override fun getAllSessions(): Flow<List<CompletedSession>> = sessionDao.getAll().map { entities ->
-        entities.map { entity ->
-            CompletedSession(
-                id = entity.id,
-                startedAt = entity.startedAt,
-                endedAt = entity.endedAt,
-                appUsage = json.decodeFromString(entity.appUsageJson),
-                appBudgets = json.decodeFromString(entity.appBudgetsJson)
-            )
+        entities.mapNotNull { entity ->
+            try {
+                CompletedSession(
+                    id = entity.id,
+                    startedAt = entity.startedAt,
+                    endedAt = entity.endedAt,
+                    appUsage = json.decodeFromString(entity.appUsageJson),
+                    appBudgets = json.decodeFromString(entity.appBudgetsJson)
+                )
+            } catch (_: Exception) {
+                null
+            }
         }
     }
 
