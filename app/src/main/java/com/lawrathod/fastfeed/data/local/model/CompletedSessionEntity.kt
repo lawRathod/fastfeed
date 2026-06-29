@@ -10,5 +10,6 @@ data class CompletedSessionEntity(
     val id: Long = 0,
     val startedAt: Instant,
     val endedAt: Instant,
-    val appUsageJson: String
+    val appUsageJson: String,
+    val appBudgetsJson: String
 )

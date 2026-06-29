@@ -116,31 +116,51 @@ private fun SessionCard(session: CompletedSession) {
 
             if (session.appUsage.isNotEmpty()) {
                 HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
-                AppUsageList(appUsage = session.appUsage)
+                AppUsageList(appUsage = session.appUsage, appBudgets = session.appBudgets)
             }
         }
     }
 }
 
 @Composable
-private fun AppUsageList(appUsage: Map<String, Long>) {
+private fun AppUsageList(
+    appUsage: Map<String, Long>,
+    appBudgets: Map<String, Int>
+) {
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         appUsage.forEach { (packageName, seconds) ->
+            val budget = appBudgets[packageName]
+            val overtime = if (budget != null) (seconds - budget).coerceAtLeast(0).toInt() else 0
+            val isOvertime = overtime > 0
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
                     text = packageName,
                     style = MaterialTheme.typography.bodyMedium
                 )
-                Text(
-                    text = formatDuration(seconds.toInt()),
-                    style = MaterialTheme.typography.bodyMedium
-                )
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = formatDuration(seconds.toInt()),
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    if (isOvertime) {
+                        Text(
+                            text = "+${formatDuration(overtime)} overtime",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.error
+                        )
+                    }
+                }
             }
         }
     }

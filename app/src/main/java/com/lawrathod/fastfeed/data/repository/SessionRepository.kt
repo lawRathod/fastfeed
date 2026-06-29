@@ -13,7 +13,12 @@ import javax.inject.Singleton
 
 interface SessionRepository {
     fun getAllSessions(): Flow<List<CompletedSession>>
-    suspend fun saveSession(startedAt: Instant, endedAt: Instant, appUsage: Map<String, Long>)
+    suspend fun saveSession(
+        startedAt: Instant,
+        endedAt: Instant,
+        appUsage: Map<String, Long>,
+        appBudgets: Map<String, Int>
+    )
 }
 
 @Singleton
@@ -28,17 +33,24 @@ class SessionRepositoryImpl @Inject constructor(
                 id = entity.id,
                 startedAt = entity.startedAt,
                 endedAt = entity.endedAt,
-                appUsage = json.decodeFromString(entity.appUsageJson)
+                appUsage = json.decodeFromString(entity.appUsageJson),
+                appBudgets = json.decodeFromString(entity.appBudgetsJson)
             )
         }
     }
 
-    override suspend fun saveSession(startedAt: Instant, endedAt: Instant, appUsage: Map<String, Long>) {
+    override suspend fun saveSession(
+        startedAt: Instant,
+        endedAt: Instant,
+        appUsage: Map<String, Long>,
+        appBudgets: Map<String, Int>
+    ) {
         sessionDao.insert(
             CompletedSessionEntity(
                 startedAt = startedAt,
                 endedAt = endedAt,
-                appUsageJson = json.encodeToString(appUsage)
+                appUsageJson = json.encodeToString(appUsage),
+                appBudgetsJson = json.encodeToString(appBudgets)
             )
         )
     }

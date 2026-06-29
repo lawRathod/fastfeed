@@ -184,7 +184,8 @@ class FeedSessionService : Service() {
                     sessionRepository.saveSession(
                         startedAt = startTime ?: Instant.now(),
                         endedAt = Instant.now(),
-                        appUsage = currentState.appElapsedSeconds.mapValues { it.value.toLong() }
+                        appUsage = currentState.appElapsedSeconds.mapValues { it.value.toLong() },
+                        appBudgets = currentState.config.apps.associate { it.packageName to it.budgetSeconds }
                     )
                 }
             } finally {
