@@ -1,0 +1,70 @@
+<resources>
+    <string name="app_name">fastfeed</string>
+    <string name="permissions_title">Permissions</string>
+    <string name="permissions_description">fastfeed needs a few permissions to track your feed sessions and keep the timer running.</string>
+    <string name="permission_usage_stats">Usage access</string>
+    <string name="permission_notifications">Post notifications</string>
+    <string name="permission_battery_optimization">Ignore battery optimization</string>
+    <string name="permission_granted_prefix">✓ </string>
+    <string name="permission_grant_button">Grant</string>
+    <string name="permission_continue_button">Continue</string>
+
+    <!-- Session notification -->
+    <string name="notification_channel_name">Active feed session</string>
+    <string name="notification_channel_description">Shows your current feed session and timer</string>
+    <string name="notification_title">fastfeed session</string>
+    <string name="notification_content_active">%1$s — %2$s left</string>
+    <string name="notification_content_paused">%1$s — paused</string>
+    <string name="notification_content_overtime">%1$s — %2$s overtime</string>
+    <string name="notification_action_switch">Switch</string>
+    <string name="notification_action_pause">Pause</string>
+    <string name="notification_action_end">End</string>
+
+    <!-- Home screen -->
+    <string name="home_title">fastfeed</string>
+    <string name="home_active_config">Active config: %1$s</string>
+    <string name="home_no_config">None</string>
+    <string name="home_no_config_message">No active config found. Create one to get started.</string>
+    <string name="home_apps_title">Feeds in this session</string>
+    <string name="home_start_session">Start session</string>
+    <string name="home_resume_session">Resume session</string>
+    <string name="home_grant_permissions">Grant permissions</string>
+    <string name="home_edit_config">Edit config</string>
+    <string name="home_stats">Stats</string>
+    <string name="home_no_installed_apps">None of the configured feed apps are installed on this device.</string>
+    <string name="home_missing_apps_title">Not installed (will be skipped)</string>
+
+    <!-- Config screen -->
+    <string name="config_title">Config</string>
+    <string name="config_placeholder">Config editor coming soon.</string>
+    <string name="config_empty_message">No configs yet. Tap + to create one.</string>
+    <string name="config_add_config">Add config</string>
+    <string name="config_add_config_title">New config</string>
+    <string name="config_name_label">Name</string>
+    <string name="config_summary">%1$d apps · %2$d time ranges</string>
+    <string name="config_delete">Delete config</string>
+    <string name="config_delete_config">Delete this config</string>
+    <string name="config_back">Back</string>
+    <string name="config_add">Add</string>
+    <string name="config_cancel">Cancel</string>
+    <string name="config_time_ranges_title">Active time ranges</string>
+    <string name="config_add_time_range">Add range</string>
+    <string name="config_no_time_ranges">No time ranges. The config is active all day.</string>
+    <string name="config_remove_time_range">Remove time range</string>
+    <string name="config_hour">H</string>
+    <string name="config_minute">M</string>
+    <string name="config_start_time">Start time</string>
+    <string name="config_end_time">End time</string>
+    <string name="config_apps_title">Feed apps</string>
+    <string name="config_add_app">Add app</string>
+    <string name="config_select_app">Select an app</string>
+    <string name="config_no_apps_available">No remaining apps to add.</string>
+    <string name="config_remove_app">Remove app</string>
+    <string name="config_move_up">Move up</string>
+    <string name="config_move_down">Move down</string>
+    <string name="config_budget_seconds">Budget (seconds)</string>
+
+    <!-- Stats screen -->
+    <string name="stats_title">Stats</string>
+    <string name="stats_empty_message">No completed sessions yet. Start a session to see your stats.</string>
+</resources>
