@@ -1,0 +1,87 @@
+#!/usr/bin/env bash
+# Prepares a fresh Amp orb for fastfeed Android builds: JDK, Android SDK, Gradle caches.
+set -euo pipefail
+
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+sdk_root="${ANDROID_HOME:-$HOME/android-sdk}"
+# Pinned Android command-line tools build (see https://developer.android.com/studio#command-line-tools-only).
+cmdline_tools_build=17093898
+sdk_packages=(
+  "platform-tools"
+  "platforms;android-35"
+  "build-tools;34.0.0"
+)
+
+step() {
+  local name="$1"; shift
+  local start=$SECONDS
+  echo "==> $name"
+  "$@"
+  echo "    $name took $((SECONDS - start))s"
+}
+
+install_system_packages() {
+  local missing=()
+  command -v javac >/dev/null 2>&1 || missing+=(openjdk-21-jdk-headless)
+  command -v unzip >/dev/null 2>&1 || missing+=(unzip)
+  if ((${#missing[@]})); then
+    sudo apt-get update -qq
+    sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends "${missing[@]}"
+  else
+    echo "    JDK and unzip already installed"
+  fi
+}
+
+install_cmdline_tools() {
+  local marker="$sdk_root/cmdline-tools/latest/.build-$cmdline_tools_build"
+  if [[ -f "$marker" ]]; then
+    echo "    cmdline-tools $cmdline_tools_build already installed"
+    return
+  fi
+  local tmp
+  tmp="$(mktemp -d)"
+  curl -fsSL --compressed -o "$tmp/tools.zip" \
+    "https://dl.google.com/android/repository/commandlinetools-linux-${cmdline_tools_build}_latest.zip"
+  unzip -q "$tmp/tools.zip" -d "$tmp"
+  rm -rf "$sdk_root/cmdline-tools/latest"
+  mkdir -p "$sdk_root/cmdline-tools"
+  mv "$tmp/cmdline-tools" "$sdk_root/cmdline-tools/latest"
+  touch "$marker"
+  rm -rf "$tmp"
+}
+
+install_sdk_packages() {
+  local sdkmanager="$sdk_root/cmdline-tools/latest/bin/sdkmanager"
+  local missing=() pkg
+  for pkg in "${sdk_packages[@]}"; do
+    [[ -f "$sdk_root/${pkg//;//}/package.xml" ]] || missing+=("$pkg")
+  done
+  if ((${#missing[@]} == 0)); then
+    echo "    SDK packages already installed"
+    return
+  fi
+  # `yes` exits with SIGPIPE once sdkmanager stops reading; ignore that status.
+  (yes || true) | "$sdkmanager" --sdk_root="$sdk_root" --licenses >/dev/null
+  "$sdkmanager" --sdk_root="$sdk_root" "${missing[@]}" | grep -v '^\[' || true
+}
+
+persist_path() {
+  # Login shells read ~/.bash_profile; Amp keeps the PATH entries it adds across project snapshots.
+  local line="export PATH=\"$sdk_root/cmdline-tools/latest/bin:$sdk_root/platform-tools:\$PATH\""
+  grep -Fqx "$line" "$HOME/.bash_profile" 2>/dev/null || echo "$line" >>"$HOME/.bash_profile"
+}
+
+warm_gradle() {
+  # The Gradle project does not exist yet; once it does, prefetch the wrapper and dependencies.
+  if [[ ! -x "$repo_root/gradlew" ]]; then
+    echo "    no gradlew yet, skipping"
+    return
+  fi
+  (cd "$repo_root" && ANDROID_HOME="$sdk_root" ./gradlew --no-daemon --quiet :app:assembleDebug :app:compileDebugUnitTestKotlin)
+}
+
+step "System packages" install_system_packages
+step "Android cmdline-tools" install_cmdline_tools
+step "Android SDK packages" install_sdk_packages
+step "Persist PATH" persist_path
+step "Gradle warm-up" warm_gradle
